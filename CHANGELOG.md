@@ -11,6 +11,8 @@ All notable changes to CipherPocket are documented here.
 
 ### Fixed
 - Lint: `windowLightNavigationBar` moved to `values-v27` (needs API 27, minSdk is 26).
+- Auto-detect recognises Base64, hex and binary that decode to accented UTF-8 text.
+- Password strength counts characters instead of bytes.
 - Upper/lower-case conversion no longer corrupts emoji and other 4-byte UTF-8 characters; malformed bytes pass through unchanged.
 - Statistics now count characters instead of bytes.
 - Morse encoding no longer leaves a trailing word separator after unsupported characters.

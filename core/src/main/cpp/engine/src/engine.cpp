@@ -366,11 +366,13 @@ std::string statistics(std::string_view in) {
 std::string password_check(std::string_view password) {
     bool lower=false,upper=false,digit=false,symbol=false;
     for (unsigned char c:password) { lower|=c>='a'&&c<='z'; upper|=c>='A'&&c<='Z'; digit|=c>='0'&&c<='9'; symbol|=!std::isalnum(c)&&!std::isspace(c); }
-    int score=(password.size()>=12U?2:(password.size()>=8U?1:0))+(lower?1:0)+(upper?1:0)+(digit?1:0)+(symbol?1:0);
+    std::size_t length=0;
+    for(std::size_t i=0;i<password.size();i+=decode_utf8(password,i).width) ++length;
+    int score=(length>=12U?2:(length>=8U?1:0))+(lower?1:0)+(upper?1:0)+(digit?1:0)+(symbol?1:0);
     score=std::min(score,5);
     const char* label=score<=1?"Very weak":score==2?"Weak":score==3?"Fair":score==4?"Good":"Strong";
     std::ostringstream out; out<<label<<" ("<<score<<"/5)\n";
-    if(password.size()<12U) out<<"Use at least 12 characters.\n";
+    if(length<12U) out<<"Use at least 12 characters.\n";
     if(!lower||!upper) out<<"Mix upper- and lower-case letters.\n";
     if(!digit) out<<"Add a number.\n";
     if(!symbol) out<<"Add a symbol.";
@@ -447,8 +449,14 @@ Result aes(Operation operation,const Bytes& input,const Bytes& password) {
 }
 bool printable(const Bytes& in) {
     if(in.empty()) return false;
+    const std::string value=text(in);
     std::size_t good=0;
-    for(auto c:in) if(c=='\n'||c=='\r'||c=='\t'||(c>=0x20U&&c<=0x7EU)||c>=0xC2U) ++good;
+    for(std::size_t i=0;i<value.size();) {
+        const auto d=decode_utf8(value,i);
+        // Count whole UTF-8 sequences, so accented text is not penalised for its continuation bytes.
+        if(d.valid&&(d.cp=='\n'||d.cp=='\r'||d.cp=='\t'||(d.cp>=0x20U&&d.cp<=0x7EU)||d.cp>=0xA0U)) good+=d.width;
+        i+=d.width;
+    }
     return good*100U>=in.size()*85U;
 }
 std::string detect(std::string_view in) {

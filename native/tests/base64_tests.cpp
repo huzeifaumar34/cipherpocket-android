@@ -142,3 +142,14 @@ TEST(Aes256Gcm, RawBytesRoundTripAndTamperRejection) {
     EXPECT_EQ(text(rejected.output),"Unable to decrypt data. Password may be incorrect or data may be damaged.");
 }
 } // namespace
+TEST(AutoDetect, RecognisesAccentedUtf8Text) {
+    for (const std::string original : {"Olá", "ação é útil"}) {
+        const auto encoded=text(run(Operation::B64Enc,original).output);
+        EXPECT_NE(text(run(Operation::AutoDetect,encoded).output).find("Base64 -> "+original),std::string::npos);
+    }
+}
+TEST(PasswordCheck, CountsCharactersNotBytes) {
+    const auto report=text(run(Operation::PasswordCheck,"çççççç").output);
+    EXPECT_EQ(report.rfind("Very weak",0),0U);
+    EXPECT_NE(report.find("Use at least 12 characters."),std::string::npos);
+}
