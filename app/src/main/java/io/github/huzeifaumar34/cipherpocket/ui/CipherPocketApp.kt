@@ -659,12 +659,14 @@ private fun FilesPage(
                     data.fill(0)
                     pendingBytes = null
                     password = ""
+                    confirmation = ""
                 }
             }
         } else {
             data?.fill(0)
             pendingBytes = null
             password = ""
+            confirmation = ""
             status = t("Save cancelled.", "Gravação cancelada.")
         }
     }
@@ -695,6 +697,7 @@ private fun FilesPage(
                 } catch (error: Exception) {
                     status = error.message ?: t("File processing failed.", "O processamento do ficheiro falhou.")
                     password = ""
+                    confirmation = ""
                     pendingBytes?.fill(0)
                     pendingBytes = null
                 } finally {
